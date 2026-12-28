@@ -13,7 +13,7 @@ namespace HexEditor
     public class ByteItem : FrameworkElement
     {
         #region Properties
-        protected FormattedText FormattedText { get; private set; }
+        private static readonly Typeface HexTypeface = new Typeface(new FontFamily("Cascadia Mono, Consolas"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
 
         public Thickness Padding
         {
@@ -22,7 +22,7 @@ namespace HexEditor
         }
         public static readonly DependencyProperty PaddingProperty = DependencyProperty.Register(
             nameof(Padding), typeof(Thickness), typeof(ByteItem),
-                new FrameworkPropertyMetadata(new Thickness(), FrameworkPropertyMetadataOptions.AffectsRender));
+                new FrameworkPropertyMetadata(new Thickness(), FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.AffectsMeasure));
 
         public byte Value
         {
@@ -42,9 +42,9 @@ namespace HexEditor
             nameof(IsSelected), typeof(bool), typeof(ByteItem), new FrameworkPropertyMetadata(
                 false, FrameworkPropertyMetadataOptions.None));
 
-        public Brush Background
+        public Brush? Background
         {
-            get => (Brush)GetValue(BackgroundProperty);
+            get => (Brush?)GetValue(BackgroundProperty);
             set => SetValue(BackgroundProperty, value);
         }
         public static readonly DependencyProperty BackgroundProperty = DependencyProperty.Register(
@@ -65,27 +65,19 @@ namespace HexEditor
         public ByteItem()
         {
             Focusable = true;
-            FormattedText = CreateFormattedText();
         }
 
         private FormattedText CreateFormattedText()
         {
-            Typeface typeface = new Typeface(new FontFamily("arial"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
-            return new FormattedText(Value.ToString("X2"), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, typeface, 12, Foreground, VisualTreeHelper.GetDpi(this).PixelsPerDip);
+            return new FormattedText(Value.ToString("X2"), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, HexTypeface, 13, Foreground, null, TextOptions.GetTextFormattingMode(this), VisualTreeHelper.GetDpi(this).PixelsPerDip);
         }
 
         protected override Size MeasureOverride(Size availableSize)
         {
-            if (FormattedText == null)
-            {
-                return Size.Empty;
-            }
-            else
-            {
-                return new Size(
-                    FormattedText.Width + (Padding != null ? Padding.Left + Padding.Right : 0),
-                    FormattedText.Height + (Padding != null ? Padding.Top + Padding.Bottom : 0));
-            }
+            FormattedText text = CreateFormattedText();
+            return new Size(
+                Math.Ceiling(text.Width) + Padding.Left + Padding.Right,
+                Math.Ceiling(text.Height) + Padding.Top + Padding.Bottom);
         }
 
         protected override void OnRender(DrawingContext drawingContext)
@@ -95,8 +87,7 @@ namespace HexEditor
                 drawingContext.DrawRectangle(Background, null, new Rect(0, 0, RenderSize.Width, RenderSize.Height));
             }
 
-            FormattedText = CreateFormattedText();
-            drawingContext.DrawText(FormattedText, Padding != null ? new Point(Padding.Left, Padding.Top) : new Point(0, 0));
+            drawingContext.DrawText(CreateFormattedText(), new Point(Padding.Left, Padding.Top));
         }
     }
 }

@@ -17,6 +17,15 @@ namespace HexEditor
         #endregion
 
         #region Public Properties
+        // 앞의 여덟 바이트와 뒤의 여덟 바이트를 가르는 선
+        public Brush? CenterLine
+        {
+            get => (Brush?)GetValue(CenterLineProperty);
+            set => SetValue(CenterLineProperty, value);
+        }
+        public static readonly DependencyProperty CenterLineProperty = DependencyProperty.Register(
+            nameof(CenterLine), typeof(Brush), typeof(HexEditorGrid), new FrameworkPropertyMetadata(
+                null, FrameworkPropertyMetadataOptions.AffectsRender));
         #endregion
 
         #region Protected Methods
@@ -47,14 +56,13 @@ namespace HexEditor
                 }
             }
 
-            return new Size((maxChildDesiredWidth * _columns) + 5, (maxChildDesiredHeight * _rows));
+            return new Size((maxChildDesiredWidth * _columns) + CenterGap, (maxChildDesiredHeight * _rows));
         }
 
         protected override Size ArrangeOverride(Size arrangeSize)
         {
-            Rect childBounds = new Rect(0, 0, (arrangeSize.Width - 5) / _columns, arrangeSize.Height / _rows);
+            Rect childBounds = new Rect(0, 0, (arrangeSize.Width - CenterGap) / _columns, arrangeSize.Height / _rows);
             double xStep = childBounds.Width;
-            double xBound = arrangeSize.Width - 1.0d;
 
             int xCount = 0;
             foreach (UIElement child in InternalChildren)
@@ -64,7 +72,8 @@ namespace HexEditor
                 if (child.Visibility != Visibility.Collapsed)
                 {
                     childBounds.X += xStep;
-                    if (childBounds.X >= xBound)
+                    xCount++;
+                    if (xCount == _columns)
                     {
                         childBounds.Y += childBounds.Height;
                         childBounds.X = 0;
@@ -72,10 +81,9 @@ namespace HexEditor
                     }
                     else
                     {
-                        xCount++;
-                        if (xCount == 8)
+                        if (xCount == _columns / 2)
                         {
-                            childBounds.X += 5;
+                            childBounds.X += CenterGap;
                         }
                     }
                 }
@@ -88,9 +96,9 @@ namespace HexEditor
         {
             base.OnRender(dc);
 
-            dc.DrawLine(new Pen(Brushes.Black, 1.5d) { DashStyle = DashStyles.Dot },
-                new Point(RenderSize.Width / 2.0d, 5),
-                new Point(RenderSize.Width / 2.0d, RenderSize.Height - 5));
+            double scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+            double x = Math.Floor(RenderSize.Width / 2.0d * scale) / scale;
+            dc.DrawRectangle(CenterLine, null, new Rect(x, 0, 1.0d / scale, RenderSize.Height));
         }
 
         #endregion
@@ -144,6 +152,8 @@ namespace HexEditor
         }
 
         #endregion
+
+        private const double CenterGap = 9.0d;
 
         private int _rows;
         private int _columns;

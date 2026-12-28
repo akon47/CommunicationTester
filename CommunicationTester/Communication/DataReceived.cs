@@ -16,5 +16,5 @@ namespace CommunicationTester.Communication
 		}
 	}
 
-	public delegate void DataReceivedHandler(object sender, DataReceivedEventArgs e);
+	public delegate void DataReceivedHandler(object? sender, DataReceivedEventArgs e);
 }

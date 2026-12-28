@@ -15,7 +15,7 @@ namespace CommunicationTester.Communication
 			protected set => SetProperty(ref status, value);
 		}
 
-		public event DataReceivedHandler DataReceived;
+		public event DataReceivedHandler? DataReceived;
 
 		protected void OnDataReceived(byte[] data)
 		{

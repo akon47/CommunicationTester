@@ -10,7 +10,7 @@ namespace CommunicationTester
 {
 	public abstract class NotifyPropertyBase : INotifyPropertyChanged
 	{
-		public event PropertyChangedEventHandler PropertyChanged;
+		public event PropertyChangedEventHandler? PropertyChanged;
 
 		protected bool SetProperty<T>(ref T storage, T value, [CallerMemberName] string propertyName = "")
         {
